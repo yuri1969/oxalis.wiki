@@ -113,6 +113,20 @@ private void outboundReportData(Tracer tracer, TransmissionRequest transmissionR
 }
 ```
 
+## Example Oxalis integration
+
+It is possible to implement the custom reporting functionality as a separate _Oxalis extension_. There are multiple [extension points](https://github.com/OxalisCommunity/oxalis/blob/master/doc/extension-points.adoc) available.
+
+For example, it is possible to implement the [`StatisticsService`](https://github.com/OxalisCommunity/oxalis/blob/master/oxalis-api/src/main/java/network/oxalis/api/statistics/StatisticsService.java) interface. This service is triggered by both inbound and outbound directions.
+
+Oxalis codebase includes the [`oxalis-extension-example`](https://github.com/OxalisCommunity/oxalis/tree/master/oxalis-extension/oxalis-extension-example) extension which can be used as a studying material. Implementing a reporting extension using the `StatisticsService` requires:
+
+* Replacing the [`TransmissionVerifier`](https://github.com/OxalisCommunity/oxalis/blob/master/oxalis-api/src/main/java/network/oxalis/api/transmission/TransmissionVerifier.java) binding in [`ExampleModule`](https://github.com/OxalisCommunity/oxalis/blob/master/oxalis-extension/oxalis-extension-example/src/main/java/network/oxalis/ext/example/ExampleModule.java) by `StatisticsService` binding.
+* Implementing the `StatisticsService` instead of [LoggingTransmissionVerifier](https://github.com/OxalisCommunity/oxalis/blob/master/oxalis-extension/oxalis-extension-example/src/main/java/network/oxalis/ext/example/LoggingTransmissionVerifier.java)'s `TransmissionVerifier`.
+* Changing the value of `@Type("logging")` to the desired implementation name - e.g. `@Type("reporting")`.
+* Replacing the default implementation - [`NoopStatisticsService`](https://github.com/OxalisCommunity/oxalis/blob/master/oxalis-commons/src/main/java/network/oxalis/commons/statistics/NoopStatisticsService.java) - by the extension-provided one. This is achieved by appending `oxalis.statistics.service = <implementation_name>` to the `oxalis.conf` file - e.g. `oxalis.statistics.service = reporting`.
+* TODO `reference.conf`
+
 ## Data Preparation or Aggregation
 
 For specific reporting period (i.e., from 1st till last day of month), SP need to prepare data by aggregating it. Data aggregation feature is solely dependent on database that SP is/will be using.
